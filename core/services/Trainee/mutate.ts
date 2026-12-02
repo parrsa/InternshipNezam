@@ -199,3 +199,75 @@ export const useSelectSupervisor = () => {
         },
     });
 };
+import {
+    InsertTraineeReport,
+    UpdateTraineeReport,
+    SendReportToSupervisor,
+} from "./api";
+
+export const useInsertTraineeReport = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: InsertTraineeReport,
+        onSuccess: (response: any) => {
+            if (response?.isSuccess) {
+                toastify("success", response.message || "گزارش ثبت شد");
+                queryClient.invalidateQueries({ queryKey: ["GetReports"] });
+            } else {
+                toastify("error", response?.message || "خطا در ثبت گزارش");
+            }
+        },
+        onError: (error: any) => {
+            const msg =
+                error?.response?.data?.message ||
+                error?.message ||
+                "خطا در ارتباط با سرور";
+            toastify("error", msg);
+        },
+    });
+};
+
+export const useUpdateTraineeReport = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: UpdateTraineeReport,
+        onSuccess: (response: any) => {
+            if (response?.isSuccess) {
+                toastify("success", response.message || "گزارش ویرایش شد");
+                queryClient.invalidateQueries({ queryKey: ["GetReports"] });
+                queryClient.invalidateQueries({ queryKey: ["GetTraineeReport"] });
+            } else {
+                toastify("error", response?.message || "خطا در ویرایش گزارش");
+            }
+        },
+        onError: (error: any) => {
+            const msg =
+                error?.response?.data?.message ||
+                error?.message ||
+                "خطا در ارتباط با سرور";
+            toastify("error", msg);
+        },
+    });
+};
+
+export const useSendReportToSupervisor = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: SendReportToSupervisor,
+        onSuccess: (response: any) => {
+            if (response?.isSuccess) {
+                toastify("success", response.message || "گزارش ارسال شد");
+                queryClient.invalidateQueries({ queryKey: ["GetReports"] });
+            } else {
+                toastify("error", response?.message || "خطا در ارسال گزارش");
+            }
+        },
+        onError: (error: any) => {
+            const msg =
+                error?.response?.data?.message ||
+                error?.message ||
+                "خطا در ارتباط با سرور";
+            toastify("error", msg);
+        },
+    });
+};

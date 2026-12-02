@@ -114,7 +114,7 @@ export const useConfirmTrainee = () => {
               : "درخواست رد شد")
         );
 
-        // ✅ هم invalidate (برای مارک کردن stale) و هم refetch فوری
+    
         await queryClient.invalidateQueries({
           queryKey: KeyGetAllTraineeForConfirm(),
         });

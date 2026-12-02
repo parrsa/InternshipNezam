@@ -933,30 +933,89 @@
 // }
 
 // app/core/provider/ProtectedRoute.jsx
+
+// 22
+
+// "use client";
+
+// import { useAuthContext } from "../Auth";
+// import { usePathname, useRouter } from "next/navigation";
+// import { useEffect, useState } from "react";
+// import Loading from "@/app/components/Loading";
+// import { menuItems } from "@/lib/sidebarAdminPanelMenuItems";
+// import { PUBLIC_ROUTES } from "@/lib/publicRoutes";
+
+// export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
+//   const { user, loading } = useAuthContext();
+//   const router = useRouter();
+//   const pathname = usePathname();
+
+//   const [authorized, setAuthorized] = useState(false);
+
+//   const isPublicRoute = PUBLIC_ROUTES.some(route =>
+//     pathname === route || pathname.startsWith(route + '/')
+//   );
+
+//   useEffect(() => {
+//     if (loading) return;
+
+//     if (isPublicRoute) {
+//       setAuthorized(true);
+//       return;
+//     }
+
+//     if (!user) {
+//       router.replace("/");
+//       return;
+//     }
+
+//     // پیدا کردن مسیر در منو (فقط برای بررسی اینکه آیا این مسیر یک مسیر محافظت‌شده است)
+//     const isKnownRoute = () => {
+//       for (const item of menuItems) {
+//         if (item.href === pathname) return true;
+
+//         if (item.menu) {
+//           for (const child of item.menu) {
+//             if (child.href === pathname) return true;
+//           }
+//         }
+//       }
+//       return false;
+//     };
+
+//     // فعلاً چون permission تعریف نشده، فقط وجود کاربر کافی است
+//     if (!isKnownRoute()) {
+//       // اگر مسیر در منو نبود، باز هم اجازه می‌دهیم (یا می‌توانید redirect کنید)
+//       setAuthorized(true);
+//       return;
+//     }
+
+//     setAuthorized(true);
+//   }, [loading, user, pathname, isPublicRoute, router]);
+
+//   if (!authorized) return <Loading />;
+
+//   return <>{children}</>;
+// }
+
 "use client";
 
 import { useAuthContext } from "../Auth";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Loading from "@/app/components/Loading";
-import { menuItems } from "@/lib/sidebarAdminPanelMenuItems";
-import { PUBLIC_ROUTES } from "@/lib/publicRoutes";
+import { isPublicRoute } from "@/lib/publicRoutes";
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuthContext();
   const router = useRouter();
   const pathname = usePathname();
-
   const [authorized, setAuthorized] = useState(false);
-
-  const isPublicRoute = PUBLIC_ROUTES.some(route =>
-    pathname === route || pathname.startsWith(route + '/')
-  );
 
   useEffect(() => {
     if (loading) return;
 
-    if (isPublicRoute) {
+    if (isPublicRoute(pathname) || pathname === "/") {
       setAuthorized(true);
       return;
     }
@@ -966,31 +1025,9 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
       return;
     }
 
-    // پیدا کردن مسیر در منو (فقط برای بررسی اینکه آیا این مسیر یک مسیر محافظت‌شده است)
-    const isKnownRoute = () => {
-      for (const item of menuItems) {
-        if (item.href === pathname) return true;
-
-        if (item.menu) {
-          for (const child of item.menu) {
-            if (child.href === pathname) return true;
-          }
-        }
-      }
-      return false;
-    };
-
-    // فعلاً چون permission تعریف نشده، فقط وجود کاربر کافی است
-    if (!isKnownRoute()) {
-      // اگر مسیر در منو نبود، باز هم اجازه می‌دهیم (یا می‌توانید redirect کنید)
-      setAuthorized(true);
-      return;
-    }
-
     setAuthorized(true);
-  }, [loading, user, pathname, isPublicRoute, router]);
+  }, [loading, user, pathname, router]);
 
   if (!authorized) return <Loading />;
-
   return <>{children}</>;
 }

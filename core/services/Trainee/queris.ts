@@ -22,3 +22,21 @@ export const useGetSupervisorsForSelect = (params: {
         queryFn: () => GetSupervisorsForSelect(params),
     });
 };
+import { GetReports, GetTraineeReport } from "./api";
+import { KeyGetReports, KeyGetTraineeReport } from "./key";
+
+export const useGetReports = (traineeId: number) => {
+    return useQuery({
+        queryKey: KeyGetReports(traineeId),
+        queryFn: () => GetReports(traineeId),
+        enabled: !!traineeId,
+    });
+};
+
+export const useGetTraineeReport = (id: number) => {
+    return useQuery({
+        queryKey: KeyGetTraineeReport(id),
+        queryFn: () => GetTraineeReport(id),
+        enabled: !!id,
+    });
+};

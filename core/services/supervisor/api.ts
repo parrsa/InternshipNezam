@@ -101,10 +101,6 @@
 
 import api from "@/core/config/api";
 
-/* ============================================================
-   حقیقی
-   ============================================================ */
-
 export interface RealSupervisorInfoResponse {
   data: {
     fldMemberId: number;
@@ -178,11 +174,10 @@ export interface RealRegistrationPayload {
   cvFile?: File;
 }
 
-export const RealRegistration = async (data: RealRegistrationPayload) => {
+export const RealRegistration = async (data: any) => {
   try {
     const formData = new FormData();
 
-    // فیلدهای ساده
     formData.append("FldMemberId", String(data.fldMemberId ?? 0));
     formData.append(
       "MemberId",
@@ -200,8 +195,7 @@ export const RealRegistration = async (data: RealRegistrationPayload) => {
       formData.append("NezamRegisterCode", data.nezamRegisterCode);
     if (data.address) formData.append("Address", data.address);
 
-    // CompetenceList آرایه‌ی عددی است → هر عضو جدا append می‌شود
-    (data.competenceList ?? []).forEach((c) =>
+    (data.competenceList ?? []).forEach((c: any) =>
       formData.append("CompetenceList", String(c))
     );
 
@@ -231,8 +225,7 @@ export const RealRegistration = async (data: RealRegistrationPayload) => {
 
     if (data.userId) formData.append("UserId", data.userId);
 
-    // فایل رزومه (اجباری طبق Swagger)
-    if (data.cvFile) {
+          if (data.cvFile) {
       formData.append("CVFile", data.cvFile);
       formData.append("CVFileName", data.cvFile.name);
     }
@@ -251,11 +244,6 @@ export const RealRegistration = async (data: RealRegistrationPayload) => {
     throw err;
   }
 };
-
-/* ============================================================
-   حقوقی
-   ============================================================ */
-
 export interface LegalSupervisorInfoResponse {
   data: {
     fldMemberId: number;
@@ -324,6 +312,7 @@ export interface LegalRegistrationPayload {
   acceptanceCapacity: number;
   traineeCapacity: number;
   userId?: string;
+  traineCertificate?: any
   cvFile?: File;
 }
 
@@ -331,7 +320,6 @@ export const LegalRegistration = async (data: LegalRegistrationPayload) => {
   try {
     const formData = new FormData();
 
-    // فیلدهای ساده
     formData.append("FldMemberId", String(data.fldMemberId ?? 0));
     formData.append(
       "MemberId",
@@ -348,7 +336,7 @@ export const LegalRegistration = async (data: LegalRegistrationPayload) => {
       formData.append("NezamRegisterCode", data.nezamRegisterCode);
     if (data.address) formData.append("Address", data.address);
 
-    // آرایه‌های عددی — هر عضو جدا append می‌شود
+  
     (data.fieldList ?? []).forEach((f) =>
       formData.append("FieldList", String(f))
     );
@@ -379,7 +367,7 @@ export const LegalRegistration = async (data: LegalRegistrationPayload) => {
 
     if (data.userId) formData.append("UserId", data.userId);
 
-    // فایل رزومه (اجباری طبق Swagger)
+  
     if (data.cvFile) {
       formData.append("CVFile", data.cvFile);
       formData.append("CVFileName", data.cvFile.name);
@@ -399,10 +387,6 @@ export const LegalRegistration = async (data: LegalRegistrationPayload) => {
     throw err;
   }
 };
-
-/* ============================================================
-   درخواست‌های کارآموزی (Trainee For Confirm)
-   ============================================================ */
 
 export interface TraineeForConfirmItem {
   supervisorTraineeId: number;

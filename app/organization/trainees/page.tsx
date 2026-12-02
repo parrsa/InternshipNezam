@@ -1,49 +1,22 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
-import { Download } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import Table from "@/app/components/ui/Table";
 import { Input } from "@/app/components/ui/input";
-
-type TraineeStatus = "active" | "review" | "inactive";
-
-interface Trainee {
-    id: number;
-    name: string;
-    supervisor: string;
-    course: string;
-    hours: number;
-    status: TraineeStatus;
-}
-
-const INITIAL_TRAINEES: Trainee[] = [
-    { id: 1, name: "علی محمدی", supervisor: "مهندس رضایی", course: "مقررات ملی", hours: 168, status: "active" },
-    { id: 2, name: "زهرا حسینی", supervisor: "مهندس احمدی", course: "مدیریت پیمان", hours: 152, status: "active" },
-    { id: 3, name: "محمد رضایی", supervisor: "مهندس کریمی", course: "فولاد ساختمانی", hours: 96, status: "review" },
-    { id: 4, name: "فاطمه کریمی", supervisor: "مهندس موسوی", course: "بتن مسلح", hours: 48, status: "review" },
-    { id: 5, name: "حسین موسوی", supervisor: "مهندس رضایی", course: "مقررات ملی", hours: 180, status: "active" },
-    { id: 6, name: "سحر احمدی", supervisor: "مهندس احمدی", course: "مدیریت پیمان", hours: 120, status: "inactive" },
-];
-
-const STATUS_BADGE: Record<TraineeStatus, { label: string; className: string }> = {
-    active: { label: "فعال", className: "border-green-500 bg-primary-100 text-green-950" },
-    review: { label: "نیازمند بررسی", className: "border-orange-300 bg-orange-100 text-orange-900" },
-    inactive: { label: "غیرفعال", className: "border-red-500 bg-red-100 text-red-950" },
-};
+import { useGetTraineeList } from "@/core/services/Expert/queris";
+import { mapApiToTraineeRowItem } from "@/core/services/Expert/mapper";
 
 const CELL_CLASSES = {
-    className: "px-2.5 py-2",
-    thClassName: "px-2.5 text-s",
+    className: "px-3 py-3",
+    thClassName: "px-3 text-s",
 };
 
-const hoursFormatter = new Intl.NumberFormat("fa-IR", { useGrouping: false });
+const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
 
 const normalize = (value: string) =>
     value.replace(/ي/g, "ی").replace(/ك/g, "ک").toLowerCase();
-
-const fade = (row: Trainee) =>
-    cn("transition", row.status === "inactive" && "opacity-50");
 
 function useTouchScroll() {
     const sliderRef = useRef<HTMLDivElement>(null);
@@ -67,189 +40,205 @@ function useTouchScroll() {
         sliderRef.current.scrollLeft = scrollLeft - walk;
     };
 
-    const stopDragging = () => {
-        setIsDragging(false);
-    };
+    const stopDragging = () => setIsDragging(false);
 
     return { sliderRef, startDragging, onDragging, stopDragging, isDragging };
 }
 
-function Trainees() {
-    const [trainees, setTrainees] = useState<Trainee[]>(INITIAL_TRAINEES);
+export default function Trainees() {
     const [query, setQuery] = useState("");
+
+    const { data, isLoading, isError } = useGetTraineeList({
+        pageIndex: 1,
+        take: 20,
+    });
 
     const { sliderRef, startDragging, onDragging, stopDragging, isDragging } =
         useTouchScroll();
 
-    const toggleStatus = useCallback((id: number) => {
-        setTrainees((prev) =>
-            prev.map((t) =>
-                t.id === id
-                    ? { ...t, status: t.status === "inactive" ? "active" : "inactive" }
-                    : t,
-            ),
-        );
-    }, []);
+    const allRows = useMemo(() => {
+        const items = data?.data?.items ?? [];
+        return items.map(mapApiToTraineeRowItem);
+    }, [data]);
+
+    const rows = useMemo(() => {
+        const q = normalize(query);
+        return allRows
+            .filter(
+                (t: any) =>
+                    !q ||
+                    normalize(t.name).includes(q) ||
+                    normalize(t.nationalCode).includes(q)
+            )
+            .map((t: any) => ({
+                ...t,
+                _rowClassName: "transition-colors hover:bg-neutral-50",
+            }));
+    }, [allRows, query]);
 
     const columns = useMemo(
         () => [
             {
                 key: "name",
-                label: "نام",
-                width: "w-[24%]",
+                label: "نام کارآموز",
+                width: "w-[28%]",
                 ...CELL_CLASSES,
-                render: (row: Trainee) => (
-                    <div className={cn("flex items-center gap-3", fade(row))}>
-                        <span className="flex size-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-medium text-blue-700">
-                            {row.name.charAt(0)}
+                render: (row: any) => (
+                    <div className="flex items-center gap-3">
+                        <span className="flex size-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-blue-700">
+                            {row.initial}
                         </span>
-                        <span className="text-s font-bold text-neutral-900">{row.name}</span>
+                        <span className="text-sm font-bold text-neutral-900">
+                            {row.name}
+                        </span>
                     </div>
                 ),
             },
             {
-                key: "supervisor",
-                label: "سرپرست",
+                key: "nationalCode",
+                label: "کد ملی",
+                width: "w-[16%]",
+                ...CELL_CLASSES,
+                render: (row: any) => (
+                    <span className="text-sm text-neutral-700 tabular-nums">
+                        {row.nationalCode}
+                    </span>
+                ),
+            },
+            {
+                key: "phoneNumber",
+                label: "شماره تماس",
                 width: "w-[18%]",
                 ...CELL_CLASSES,
-                render: (row: Trainee) => (
-                    <span className={cn("text-sm text-neutral-800", fade(row))}>
-                        {row.supervisor}
+                render: (row: any) => (
+                    <span className="text-sm text-neutral-700 tabular-nums" dir="ltr">
+                        {row.phoneNumber}
                     </span>
                 ),
             },
             {
-                key: "course",
-                label: "دوره",
-                width: "w-[18%]",
+                key: "duration",
+                label: "مدت (ماه)",
+                width: "w-[12%]",
                 ...CELL_CLASSES,
-                render: (row: Trainee) => (
-                    <span className={cn("text-sm text-neutral-800", fade(row))}>
-                        {row.course}
+                render: (row: any) => (
+                    <span className="text-sm text-neutral-700">
+                        {fa(row.duration)}
                     </span>
                 ),
             },
             {
-                key: "hours",
-                label: "ساعت",
-                width: "w-[9%]",
+                key: "base",
+                label: "پایه",
+                width: "w-[10%]",
                 ...CELL_CLASSES,
-                render: (row: Trainee) => (
-                    <span className={cn("text-sm text-neutral-800", fade(row))}>
-                        {hoursFormatter.format(row.hours)}
+                render: (row: any) => (
+                    <span className="text-sm text-neutral-700">
+                        {fa(row.base)}
                     </span>
                 ),
             },
             {
-                key: "status",
-                label: "وضعیت",
-                width: "w-[24%]",
+                key: "haveLicense",
+                label: "پروانه",
+                width: "w-[16%]",
                 ...CELL_CLASSES,
-                render: (row: Trainee) => {
-                    const badge = STATUS_BADGE[row.status];
-                    return (
+                render: (row: any) => (
+                    <span
+                        className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-2xs font-medium",
+                            row.haveLicense
+                                ? "border-green-300 bg-primary-100 text-green-900"
+                                : "border-red-200 bg-red-50 text-red-700"
+                        )}
+                    >
                         <span
                             className={cn(
-                                "inline-flex items-center rounded-full border px-2 py-0.5 text-2xs font-medium",
-                                badge.className,
-                                fade(row),
+                                "size-1.5 rounded-full",
+                                row.haveLicense ? "bg-green-500" : "bg-red-500"
                             )}
-                        >
-                            {badge.label}
-                        </span>
-                    );
-                },
-            },
-            {
-                key: "actions",
-                label: "عملیات",
-                width: "w-[92px]",
-                ...CELL_CLASSES,
-                render: (row: Trainee) => {
-                    const isInactive = row.status === "inactive";
-                    return (
-                        <button
-                            type="button"
-                            onClick={() => toggleStatus(row.id)}
-                            className={cn(
-                                "cursor-pointer rounded-lg border px-3 py-1.5 text-3xs font-bold whitespace-nowrap",
-                                isInactive
-                                    ? "border-emerald-200 bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                                    : "border-red-300 bg-red-100 text-red-700 hover:bg-red-200",
-                                fade(row),
-                            )}
-                        >
-                            {isInactive ? "فعال‌سازی" : "غیرفعال"}
-                        </button>
-                    );
-                },
+                        />
+                        {row.haveLicense ? "دارد" : "ندارد"}
+                    </span>
+                ),
             },
         ],
-        [toggleStatus],
+        []
     );
-
-    const rows = useMemo(() => {
-        const q = normalize(query);
-        return trainees
-            .filter((t) => !q || normalize(t.name).includes(q))
-            .map((t) => ({
-                ...t,
-                _rowClassName: "transition-colors hover:bg-neutral-50",
-            }));
-    }, [trainees, query]);
 
     return (
         <div dir="rtl" className="flex w-full flex-col gap-5 sm:px-5 p-2">
+            {/* نوار جستجو + تعداد */}
             <div className="flex items-center justify-between gap-4">
-                <Input
-                    variant="default"
-                    color="input"
-                    className="mt-2 w-1/3 border-none bg-neutral-50 placeholder:text-neutral-500 placeholder:text-sm"
-                    inputSize="sm"
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="جستجوی کارآموز..."
-                    aria-label="جستجوی کارآموز"
-                />
+                <div className="relative w-full max-w-md">
+                    <Input
+                        variant="default"
+                        color="input"
+                        className="w-full border border-neutral-200 bg-neutral-50 pr-10 placeholder:text-neutral-500 placeholder:text-sm"
+                        inputSize="sm"
+                        type="text"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="جستجوی کارآموز یا کد ملی..."
+                        aria-label="جستجوی کارآموز"
+                    />
+                    <Search
+                        size={16}
+                        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                    />
+                </div>
 
-                <button
-                    type="button"
-                    className="flex h-8 font-semibold justify-center cursor-pointer items-center text-nowrap gap-2 rounded-lg border border-neutral-200 bg-white px-3 text-s text-neutral-900 shadow-sm transition-colors hover:bg-neutral-50"
-                >
-                    <Download className="size-4.5" aria-hidden />
-                    <span>خروجی Exc1el</span>
-                </button>
+                {!isLoading && !isError && (
+                    <span className="text-2xs text-neutral-500 whitespace-nowrap">
+                        {fa(rows.length)} کارآموز
+                    </span>
+                )}
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white pb-5.5 pt-6 shadow-sm">
-                <div
-                    ref={sliderRef}
-                    onMouseDown={startDragging}
-                    onMouseMove={onDragging}
-                    onMouseUp={stopDragging}
-                    onMouseLeave={stopDragging}
-                    onTouchStart={startDragging}
-                    onTouchMove={onDragging}
-                    onTouchEnd={stopDragging}
-                    className={cn(
-                        "w-full overflow-x-auto select-none",
-                        isDragging ? "cursor-grabbing" : "cursor-grab lg:cursor-auto",
-                        "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                    )}
-                >
-                    <div className="min-w-225 lg:min-w-0">
-                        <Table
-                            tableRow={rows}
-                            tableCol={columns}
-                            HeaderPY="py-[18px]"
-                            fixed
-                        />
+            {isLoading ? (
+                <div className="rounded-3xl border border-neutral-200 bg-white p-8 text-center text-sm text-neutral-500">
+                    در حال بارگذاری کارآموزان...
+                </div>
+            ) : isError ? (
+                <div className="rounded-3xl border border-red-200 bg-red-50 p-8 text-center text-sm text-red-600">
+                    خطا در دریافت لیست کارآموزان
+                </div>
+            ) : (
+                <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
+                    <div
+                        ref={sliderRef}
+                        onMouseDown={startDragging}
+                        onMouseMove={onDragging}
+                        onMouseUp={stopDragging}
+                        onMouseLeave={stopDragging}
+                        onTouchStart={startDragging}
+                        onTouchMove={onDragging}
+                        onTouchEnd={stopDragging}
+                        className={cn(
+                            "w-full overflow-x-auto select-none",
+                            isDragging
+                                ? "cursor-grabbing"
+                                : "cursor-grab lg:cursor-auto",
+                            "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        )}
+                    >
+                        <div className="min-w-200 lg:min-w-0">
+                            {rows.length === 0 ? (
+                                <div className="py-12 text-center text-sm text-neutral-500">
+                                    کارآموزی یافت نشد.
+                                </div>
+                            ) : (
+                                <Table
+                                    tableRow={rows}
+                                    tableCol={columns}
+                                    HeaderPY="py-4"
+                                    fixed
+                                />
+                            )}
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 }
-
-export default Trainees;

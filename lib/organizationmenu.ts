@@ -297,13 +297,13 @@ export interface UserMenuItem {
 export const ORGANIZATION_MENU: OrgMenuItem[] = [
   { label: "داشبورد", href: "/organization", icon: LayoutDashboard },
   { label: "درخواست ها", href: "/organization/interns-request", icon: Users, badge: 4 },
-  { label: "جلسات توجیهی", href: "/organization/briefing-sessions", icon: UserCog },
+  // { label: "جلسات توجیهی", href: "/organization/briefing-sessions", icon: UserCog },
   { label: "کار اموزان", href: "/organization/trainees", icon: BookOpen, badge: 2 },
-  { label: "سرپرستان", href: "/organization/reports", icon: FileBarChart },
-  { label: "دوره ها", href: "/organization/courses", icon: Building2 },
-  { label: "عملکرد سرپرستان", href: "/organization/performance", icon: TrendingUp },
-  { label: "صندوق پیام", href: "/organization/messages", icon: Mail, badge: 5 },
-  { label: "گواهی‌ها", href: "/organization/certificates", icon: Award, badge: 3 },
+  // { label: "سرپرستان", href: "/organization/reports", icon: FileBarChart },
+  // { label: "دوره ها", href: "/organization/courses", icon: Building2 },
+  // { label: "عملکرد سرپرستان", href: "/organization/performance", icon: TrendingUp },
+  // { label: "صندوق پیام", href: "/organization/messages", icon: Mail, badge: 5 },
+  // { label: "گواهی‌ها", href: "/organization/certificates", icon: Award, badge: 3 },
 ];
 
 export const USER_MENU: UserMenuItem[] = [
@@ -313,7 +313,7 @@ export const USER_MENU: UserMenuItem[] = [
   // { label: "جلسات توجیهی", href: "/users/briefing-sessions", icon: MonitorPlay, badge: 1 },
   // { label: "اعتبار مالی", href: "/users/financial-credit", icon: Wallet },
   // { label: "دوره‌های من", href: "/users/my-courses", icon: BookOpen, badge: 4 },
-  // { label: "گزارش ماهانه", href: "/users/monthly-report", icon: FileBarChart, badge: 2 },
+  { label: "گزارش ماهانه", href: "/users/monthly-report", icon: FileBarChart, badge: 2 },
   // { label: "گزارش نهایی", href: "/users/final-report", icon: FileCheck },
   // { label: "صندوق پیام", href: "/users/messages", icon: Mail, badge: 5 },
   // { label: "بازدیدها", href: "/users/visits", icon: Eye },

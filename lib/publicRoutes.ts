@@ -11,3 +11,4 @@ export const isPublicRoute = (pathname: string) => {
     console.log(`Path: ${pathname}, Is Public: ${isPublic}`);
     return isPublic;
 };
+

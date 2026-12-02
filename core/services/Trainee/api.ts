@@ -108,3 +108,110 @@ export const GetSupervisorsForSelect = async (data: {
         throw err;
     }
 };
+
+// ============ Reports ============
+
+export const GetReports = async (traineeId: number) => {
+    try {
+        const res = await api.get(`Trainee/GetReports/${traineeId}`);
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to get Trainee/GetReports:", err);
+        throw err;
+    }
+};
+
+export const GetTraineeReport = async (id: number) => {
+    try {
+        const res = await api.get(`Trainee/GetTraineeReport/${id}`);
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to get Trainee/GetTraineeReport:", err);
+        throw err;
+    }
+};
+
+export const InsertTraineeReport = async (payload: {
+    TraineeId: number;
+    Month: number;
+    FileName?: string;
+    File?: File | null;
+    Description?: string;
+    SkillStatement?: string;
+    LegalStatement?: string;
+    WorkingTime?: number;
+}) => {
+    try {
+        const form = new FormData();
+        form.append("TraineeId", String(payload.TraineeId));
+        form.append("Month", String(payload.Month));
+        if (payload.FileName) form.append("FileName", payload.FileName);
+        if (payload.File) form.append("File", payload.File);
+        if (payload.Description) form.append("Description", payload.Description);
+        if (payload.SkillStatement)
+            form.append("SkillStatement", payload.SkillStatement);
+        if (payload.LegalStatement)
+            form.append("LegalStatement", payload.LegalStatement);
+        if (payload.WorkingTime !== undefined)
+            form.append("WorkingTime", String(payload.WorkingTime));
+
+        const res = await api.post("Trainee/InsertTraineeReport", form, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to post Trainee/InsertTraineeReport:", err);
+        throw err;
+    }
+};
+
+export const UpdateTraineeReport = async (payload: {
+    Id: number;
+    Description?: string;
+    FileName?: string;
+    SkillStatement?: string;
+    LegalStatement?: string;
+    WorkingTime?: number;
+    File?: File | null;
+}) => {
+    try {
+        const form = new FormData();
+        form.append("Id", String(payload.Id));
+        if (payload.Description !== undefined)
+            form.append("Description", payload.Description);
+        if (payload.FileName) form.append("FileName", payload.FileName);
+        if (payload.SkillStatement)
+            form.append("SkillStatement", payload.SkillStatement);
+        if (payload.LegalStatement)
+            form.append("LegalStatement", payload.LegalStatement);
+        if (payload.WorkingTime !== undefined)
+            form.append("WorkingTime", String(payload.WorkingTime));
+        if (payload.File) form.append("File", payload.File);
+
+        const res = await api.post("Trainee/UpdateTraineeReport", form, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to post Trainee/UpdateTraineeReport:", err);
+        throw err;
+    }
+};
+
+export const SendReportToSupervisor = async (payload: {
+    traineeReportId: number;
+    status: number;
+    description: string;
+}) => {
+    try {
+        const res = await api.post("Trainee/SendReportToSupervisor", payload);
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to post Trainee/SendReportToSupervisor:", err);
+        throw err;
+    }
+};
+
+// لینک دانلود فایل
+export const DownloadReportUrl = (fileName: string) =>
+    `${api.defaults.baseURL}/Trainee/DownloadReport/${fileName}`;
