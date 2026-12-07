@@ -46,3 +46,44 @@ export interface TraineeListResponse {
     isSuccess: boolean;
     message: string;
 }
+
+export interface OrgDashboardInfo {
+    totalTrainees: number;
+    activeSupervisors: number;
+    coursesCount: number;
+    certificatesCount: number;
+}
+
+export interface ExpertTraineeReportItem {
+    id: number;
+    supervisorId: number;
+    traineeId: number;
+    month: number;
+    monthTitle: string;
+    statusTitle: string;
+    createDate: string;
+    reportCode: string;
+    fileName: string | null;
+    traineName: string;
+    supervisorName: string;
+    field: string;
+    competence: string;
+}
+
+export interface ExpertTraineeReportsResponse {
+    data: ExpertTraineeReportItem[];
+    isSuccess: boolean;
+    message: string;
+}
+
+export interface ExpertTraineeReportsParams {
+    TraineeName?: string;
+    SupervisorName?: string;
+    FromDate?: string;
+    ToDate?: string;
+    Month?: number;
+    Status?: number;
+    PageIndex?: number;
+    Take?: number;
+    TotalCount?: number;
+}

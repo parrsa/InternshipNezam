@@ -3,3 +3,7 @@ export const KeyGetTraineesForConfirm = (params?: any) => [
     params,
 ];
 export const KeyGetTraineeList = (params?: any) => ["GetTraineeList", params];
+export const KeyGetTraineeReports = (params?: any) => [
+    "GetTraineeReports",
+    params,
+];

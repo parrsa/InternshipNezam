@@ -396,7 +396,7 @@ export default function SupervisorParent() {
   if (step < STEP.SupervisorSelect) {
     return (
       <div className="w-full px-4 md:px-7 py-6">
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
+        <div className="mx-auto flex w-full  flex-col gap-5">
           <StepsPart step={step} requestCode={trainee?.requestNo ?? ""} />
           <section
             dir="rtl"

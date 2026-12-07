@@ -1,4 +1,5 @@
 import api from "@/core/config/api";
+import { ExpertTraineeReportsParams, ExpertTraineeReportsResponse } from "./types";
 
 export const GetTraineesForConfirm = async (data: {
     pageIndex?: number;
@@ -78,6 +79,32 @@ export const GetTraineeList = async (data: {
             data: err?.response?.data,
             message: err?.message,
         });
+        throw err;
+    }
+};
+// ============ Trainee Reports (Expert) ============
+
+export const GetTraineeReports = async (
+    params: ExpertTraineeReportsParams = {}
+): Promise<ExpertTraineeReportsResponse> => {
+    try {
+        const query = new URLSearchParams();
+        if (params.TraineeName) query.set("TraineeName", params.TraineeName);
+        if (params.SupervisorName) query.set("SupervisorName", params.SupervisorName);
+        if (params.FromDate) query.set("FromDate", params.FromDate);
+        if (params.ToDate) query.set("ToDate", params.ToDate);
+        if (params.Month != null) query.set("Month", String(params.Month));
+        if (params.Status != null) query.set("Status", String(params.Status));
+        if (params.PageIndex != null) query.set("PageIndex", String(params.PageIndex));
+        if (params.Take != null) query.set("Take", String(params.Take));
+        if (params.TotalCount != null) query.set("TotalCount", String(params.TotalCount));
+
+        const res = await api.get(
+            `Expert/GetTraineeReports?${query.toString()}`
+        );
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to get Expert/GetTraineeReports:", err);
         throw err;
     }
 };

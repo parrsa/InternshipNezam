@@ -168,7 +168,7 @@ export const InsertTraineeReport = async (payload: {
 export const UpdateTraineeReport = async (payload: {
     Id: number;
     Description?: string;
-    FileName?: string;
+    FileName: string;        // ← اجباری
     SkillStatement?: string;
     LegalStatement?: string;
     WorkingTime?: number;
@@ -177,9 +177,9 @@ export const UpdateTraineeReport = async (payload: {
     try {
         const form = new FormData();
         form.append("Id", String(payload.Id));
+        form.append("FileName", payload.FileName);   // ← همیشه
         if (payload.Description !== undefined)
             form.append("Description", payload.Description);
-        if (payload.FileName) form.append("FileName", payload.FileName);
         if (payload.SkillStatement)
             form.append("SkillStatement", payload.SkillStatement);
         if (payload.LegalStatement)
@@ -197,7 +197,6 @@ export const UpdateTraineeReport = async (payload: {
         throw err;
     }
 };
-
 export const SendReportToSupervisor = async (payload: {
     traineeReportId: number;
     status: number;
@@ -215,3 +214,28 @@ export const SendReportToSupervisor = async (payload: {
 // لینک دانلود فایل
 export const DownloadReportUrl = (fileName: string) =>
     `${api.defaults.baseURL}/Trainee/DownloadReport/${fileName}`;
+
+
+
+// ============ Download ============
+
+/**
+ * دانلود فایل گزارش
+ * طبق Swagger: GET /api/Trainee/DownloadReport/{id}
+ * @param reportId - شناسه‌ی گزارش
+ */
+export const DownloadReport = async (reportId: number) => {
+    try {
+        const res = await api.get(`Trainee/DownloadReport/${reportId}`, {
+            responseType: "blob",
+        });
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to get Trainee/DownloadReport:", {
+            status: err?.response?.status,
+            data: err?.response?.data,
+            message: err?.message,
+        });
+        throw err;
+    }
+};

@@ -32,3 +32,15 @@ export const useGetTraineeList = (params: {
         queryFn: () => GetTraineeList(params),
     });
 };
+import { GetTraineeReports } from "./api";
+import { KeyGetTraineeReports } from "./key";
+import { ExpertTraineeReportsParams } from "./types";
+
+export const useGetTraineeReports = (
+    params: ExpertTraineeReportsParams = {}
+) => {
+    return useQuery({
+        queryKey: KeyGetTraineeReports(params),
+        queryFn: () => GetTraineeReports(params),
+    });
+};

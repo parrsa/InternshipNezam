@@ -100,6 +100,7 @@
 
 
 import api from "@/core/config/api";
+import { ConfirmTraineeReportPayload, GetAllSupervisorsParams, GetAllSupervisorsResponse, GetAllTraineeReportsParams, GetAllTraineeReportsResponse, SupervisorProfileResponse } from "./type";
 
 export interface RealSupervisorInfoResponse {
   data: {
@@ -435,5 +436,93 @@ export const ConfirmTrainee = async (data: ConfirmTraineePayload) => {
       message: err?.message,
     });
     throw err;
+  }
+};
+
+
+export const GetDashboardInfo = async (id: number) => {
+    try {
+        const res = await api.get(`Supervisor/GetDashboardInfo/${id}`);
+        return res.data;
+    } catch (err: any) {
+        console.error("Failed to get Supervisor/GetDashboardInfo:", {
+            status: err?.response?.status,
+            data: err?.response?.data,
+            message: err?.message,
+        });
+        throw err;
+    }
+};
+export const GetProfileInfo = async (id: number): Promise<SupervisorProfileResponse> => {
+  try {
+      const res = await api.get(`Supervisor/GetProfileInfo/${id}`);
+      return res.data;
+  } catch (err: any) {
+      console.error("Failed to get Supervisor/GetProfileInfo:", err);
+      throw err;
+  }
+};
+export const GetAllSupervisors = async (
+  params: GetAllSupervisorsParams = {}
+): Promise<GetAllSupervisorsResponse> => {
+  try {
+      const body = {
+          pageIndex: params.pageIndex ?? 1,
+          take: params.take ?? 10,
+          // totalCount: params.totalCount ?? 0,
+          // nationalCode: params.nationalCode ?? "",
+          // licenseNumber: params.licenseNumber ?? "",
+          // memberType: params.memberType ?? 0,
+      };
+      const res = await api.post("Supervisor/GetAllSupervisors", body);
+      return res.data;
+  } catch (err: any) {
+      console.error("Failed to post Supervisor/GetAllSupervisors:", err);
+      throw err;
+  }
+};
+
+// ============ Trainee Reports ============
+
+export const GetAllTraineeReports = async (
+  params: GetAllTraineeReportsParams = {}
+): Promise<GetAllTraineeReportsResponse> => {
+  try {
+      const query = new URLSearchParams();
+      if (params.SupervisorId != null) query.set("SupervisorId", String(params.SupervisorId));
+      if (params.UserId) query.set("UserId", params.UserId);
+      if (params.FirstName) query.set("FirstName", params.FirstName);
+      if (params.LastName) query.set("LastName", params.LastName);
+      if (params.RequestNo) query.set("RequestNo", params.RequestNo);
+      if (params.NezamRegisterNo) query.set("NezamRegisterNo", params.NezamRegisterNo);
+      if (params.Month != null) query.set("Month", String(params.Month));
+      if (params.Field != null) query.set("Field", String(params.Field));
+      if (params.Competence != null) query.set("Competence", String(params.Competence));
+      if (params.FromCreateDate) query.set("FromCreateDate", params.FromCreateDate);
+      if (params.ToCreateDate) query.set("ToCreateDate", params.ToCreateDate);
+      if (params.Status != null) query.set("Status", String(params.Status));
+      if (params.PageIndex != null) query.set("PageIndex", String(params.PageIndex));
+      if (params.Take != null) query.set("Take", String(params.Take));
+      if (params.TotalCount != null) query.set("TotalCount", String(params.TotalCount));
+
+      const res = await api.get(
+          `Supervisor/GetAllTraineeReports?${query.toString()}`
+      );
+      return res.data;
+  } catch (err: any) {
+      console.error("Failed to get Supervisor/GetAllTraineeReports:", err);
+      throw err;
+  }
+};
+
+export const ConfirmTraineeReport = async (
+  payload: ConfirmTraineeReportPayload
+) => {
+  try {
+      const res = await api.post("Supervisor/ConfirmTraineeReport", payload);
+      return res.data;
+  } catch (err: any) {
+      console.error("Failed to post Supervisor/ConfirmTraineeReport:", err);
+      throw err;
   }
 };

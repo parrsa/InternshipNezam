@@ -132,3 +132,32 @@ export const useConfirmTrainee = () => {
     },
   });
 };
+import { ConfirmTraineeReport } from "./api";
+
+export const useConfirmTraineeReport = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ConfirmTraineeReport,
+        onSuccess: (response: any) => {
+            if (response?.isSuccess) {
+                toastify(
+                    "success",
+                    response.message || "عملیات با موفقیت انجام شد"
+                );
+                queryClient.invalidateQueries({
+                    queryKey: ["GetAllTraineeReports"],
+                });
+            } else {
+                toastify("error", response?.message || "خطا در انجام عملیات");
+            }
+        },
+        onError: (error: any) => {
+            const msg =
+                error?.response?.data?.message ||
+                error?.message ||
+                "خطا در ارتباط با سرور";
+            toastify("error", msg);
+        },
+    });
+};
